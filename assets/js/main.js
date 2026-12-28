@@ -1,0 +1,190 @@
+/* RisingRoots Africa: shared site script (no dependencies) */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  root.classList.remove("no-js");
+  root.classList.add("js");
+
+  var lang = (root.getAttribute("lang") || "en").toLowerCase();
+  var isFr = lang.indexOf("fr") === 0;
+
+  /* Interface text. Add French strings here when the French site is built. */
+  var UI = {
+    en: {
+      tba: "Date to be announced",
+      tbaShort: "TBA",
+      noUpcoming: "Our next Rise Session will be announced soon. Join our WhatsApp community to hear first.",
+      types: { "rise-session": "Rise Session", gathering: "Community gathering", outreach: "Outreach", launch: "Program launch" },
+      placeholder: "PLACEHOLDER",
+      linkPending: "[PLACEHOLDER: link to be added]"
+    },
+    fr: {
+      tba: "Date à confirmer",
+      tbaShort: "À venir",
+      noUpcoming: "[PLACEHOLDER: texte en français]",
+      types: { "rise-session": "Rise Session", gathering: "Rencontre communautaire", outreach: "Sensibilisation", launch: "Lancement" },
+      placeholder: "PLACEHOLDER",
+      linkPending: "[PLACEHOLDER: lien à ajouter]"
+    }
+  };
+  var t = isFr ? UI.fr : UI.en;
+
+  /* ---------- Mobile navigation ---------- */
+  var toggle = document.querySelector(".nav-toggle");
+  var nav = document.getElementById("site-nav");
+  if (toggle && nav) {
+    var setOpen = function (open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("is-open", open);
+    };
+    toggle.addEventListener("click", function () {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+  }
+
+  /* ---------- Footer year ---------- */
+  var year = document.querySelectorAll("[data-year]");
+  for (var y = 0; y < year.length; y++) year[y].textContent = String(new Date().getFullYear());
+
+  /* ---------- Events ---------- */
+  function parseDate(s) {
+    if (!s) return null;
+    var p = s.split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* Text starting with [PLACEHOLDER is shown with the yellow review marker */
+  function textNode(tag, cls, text) {
+    var n = el(tag, cls);
+    if (/^\s*\[PLACEHOLDER/i.test(text)) n.appendChild(el("span", "ph", text));
+    else n.textContent = text;
+    return n;
+  }
+
+  function field(ev, key) {
+    if (isFr && ev.fr && ev.fr[key]) return ev.fr[key];
+    return ev[key] || "";
+  }
+
+  function renderEvent(ev, isPast, showImage) {
+    var d = parseDate(ev.date);
+    var li = el("li", "event" + (isPast ? " event--past" : "") + (d ? "" : " event--tbc") + (showImage && ev.image ? " event--with-image" : ""));
+
+    var badge = el("div", "event__date");
+    if (d) {
+      badge.appendChild(el("span", "event__day", String(d.getDate())));
+      badge.appendChild(el("span", "event__month", d.toLocaleDateString(lang, { month: "short" })));
+      badge.appendChild(el("span", "event__year", String(d.getFullYear())));
+    } else {
+      badge.appendChild(el("span", "event__month", t.tbaShort));
+    }
+    li.appendChild(badge);
+
+    var body = el("div", "event__body");
+    var typeLine = el("span", "event__type", t.types[ev.type] || "");
+    if (ev.placeholder) {
+      typeLine.appendChild(document.createTextNode(" "));
+      typeLine.appendChild(el("span", "ph", t.placeholder));
+    }
+    body.appendChild(typeLine);
+    body.appendChild(el("h4", null, field(ev, "title")));
+
+    var meta = el("ul", "event__meta");
+    var dateText = field(ev, "when") || (d
+      ? d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "long", year: "numeric" })
+      : t.tba);
+    [dateText, field(ev, "time"), field(ev, "format"), field(ev, "location"), field(ev, "audience")]
+      .filter(Boolean)
+      .forEach(function (m) { meta.appendChild(el("li", null, m)); });
+    body.appendChild(meta);
+
+    var desc = field(ev, "description");
+    if (desc) body.appendChild(textNode("p", "event__desc", desc));
+
+    if (!isPast) {
+      if (ev.link && /^(https?:|mailto:)/i.test(ev.link)) {
+        var a = el("a", "event__link", field(ev, "linkLabel") || "Learn more");
+        a.href = ev.link;
+        if (/^https?:/i.test(ev.link)) { a.target = "_blank"; a.rel = "noopener"; }
+        body.appendChild(a);
+      } else if (ev.linkPlaceholder) {
+        var p = el("p", "event__link-row");
+        var pa = el("a", "event__link", field(ev, "linkLabel") || "Learn more");
+        pa.href = "#";
+        pa.setAttribute("data-placeholder", "");
+        p.appendChild(pa);
+        p.appendChild(document.createTextNode(" "));
+        p.appendChild(el("span", "ph", t.linkPending));
+        body.appendChild(p);
+      }
+    }
+
+    if (showImage && ev.image) {
+      var fig = el("div", "event__image");
+      var img = el("img");
+      img.src = ev.image;
+      img.alt = field(ev, "imageAlt") || "";
+      img.loading = "lazy";
+      fig.appendChild(img);
+      body.appendChild(fig);
+    }
+    li.appendChild(body);
+    return li;
+  }
+
+  var events = Array.isArray(window.RRA_EVENTS) ? window.RRA_EVENTS : [];
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  var upcoming = events
+    .filter(function (e) { var d = parseDate(e.date); return !d || d >= today; })
+    .sort(function (a, b) {
+      var da = parseDate(a.date), db = parseDate(b.date);
+      if (!da) return 1;
+      if (!db) return -1;
+      return da - db;
+    });
+  var past = events
+    .filter(function (e) { var d = parseDate(e.date); return d && d < today; })
+    .sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
+
+  var targets = document.querySelectorAll("[data-events]");
+  for (var i = 0; i < targets.length; i++) {
+    var target = targets[i];
+    var which = target.getAttribute("data-events");
+    var limit = parseInt(target.getAttribute("data-limit"), 10) || 99;
+    var list = (which === "past" ? past : upcoming).slice(0, limit);
+    target.textContent = "";
+
+    if (!list.length) {
+      if (which === "past") {
+        var group = target.closest(".events-group");
+        if (group) group.hidden = true;
+      } else {
+        target.appendChild(el("li", "events-empty", t.noUpcoming));
+      }
+      continue;
+    }
+    var showImages = target.hasAttribute("data-images");
+    for (var j = 0; j < list.length; j++) target.appendChild(renderEvent(list[j], which === "past", showImages));
+  }
+})();
