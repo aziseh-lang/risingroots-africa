@@ -718,3 +718,9 @@ a[data-placeholder] { outline: 2px dashed #b26a00; outline-offset: 2px; }
 .form-item p { margin: 0; color: var(--charcoal); }
 .form-item .btn { justify-self: start; }
 [hidden] { display: none !important; }
+
+/* Community links on a light background (Join page) */
+@media (min-width: 760px) { .community { grid-template-columns: repeat(3, 1fr); } }
+.community--light a { background: var(--green-soft); border-color: #7b8a78; color: var(--green-deep); }
+.community--light a:hover { background: var(--green); border-color: var(--green); color: var(--white); }
+.footer-social { margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
