@@ -10,7 +10,13 @@ site/                      <- this folder is the website. Publish only this fold
   about.html               About
   programs.html            Programs (Rise Sessions, RootCircle, gatherings)
   events.html              Events (reads the events list)
-  impact.html ...          Remaining pages (next stage)
+  impact.html              Impact and stories (reads the events list)
+  team.html                Team
+  partner.html             Partner with us
+  join.html                Join and contact form
+  404.html                 Page not found (GitHub Pages uses it automatically)
+  sitemap.xml, robots.txt  Search engine files
+  scripts/set-site-url.sh  Changes the web address in canonical links and the sitemap
   assets/
     css/styles.css         All styles. Brand colours are at the top.
     js/main.js             Menu, footer year, events display
