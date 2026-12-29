@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aziseh-lang.github.io/risingroots-africa/sitemap.xml

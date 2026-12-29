@@ -187,4 +187,64 @@
     var showImages = target.hasAttribute("data-images");
     for (var j = 0; j < list.length; j++) target.appendChild(renderEvent(list[j], which === "past", showImages));
   }
+  /* ---------- Contact form ----------
+     If the form has a data-endpoint (for example a Formspree address), it is
+     sent there. With no endpoint it opens the visitor's email app with the
+     message filled in, so it works before any form service is set up. */
+  var form = document.querySelector("[data-contact-form]");
+  if (form) {
+    var status = form.querySelector(".form-status");
+    var topic = form.elements.topic;
+    var wanted = new URLSearchParams(window.location.search).get("topic");
+    if (topic && wanted) {
+      for (var o = 0; o < topic.options.length; o++) {
+        if (topic.options[o].value === wanted) { topic.selectedIndex = o; break; }
+      }
+    }
+    var show = function (kind, msg) {
+      status.hidden = false;
+      status.className = "form-status form-status--" + kind;
+      status.textContent = msg;
+    };
+    var setInvalid = function (field, bad) {
+      if (bad) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    };
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.elements.website && form.elements.website.value) return; /* honeypot */
+      var name = form.elements.name, email = form.elements.email, message = form.elements.message;
+      var okName = name.value.trim().length > 0;
+      var okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim());
+      var okMsg = message.value.trim().length > 0;
+      setInvalid(name, !okName); setInvalid(email, !okEmail); setInvalid(message, !okMsg);
+      if (!(okName && okEmail && okMsg)) {
+        show("error", "Please add your name, a valid email address and a message.");
+        (!okName ? name : !okEmail ? email : message).focus();
+        return;
+      }
+      var endpoint = form.getAttribute("data-endpoint");
+      var subject = "Website message: " + (topic ? topic.value : "General");
+      var body = message.value.trim() + "\n\nFrom: " + name.value.trim() + " (" + email.value.trim() + ")";
+      if (!endpoint) {
+        window.location.href = "mailto:" + form.getAttribute("data-mailto") +
+          "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        show("ok", "Your email app should open with your message ready to send. If it does not, write to " + form.getAttribute("data-mailto") + ".");
+        return;
+      }
+      var btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      show("ok", "Sending...");
+      fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) })
+        .then(function (r) {
+          if (!r.ok) throw new Error("bad response");
+          form.reset();
+          show("ok", "Thank you. Your message has been sent and we will reply as soon as we can.");
+        })
+        .catch(function () {
+          show("error", "We could not send your message. Please email " + form.getAttribute("data-mailto") + " instead.");
+        })
+        .then(function () { btn.disabled = false; });
+    });
+  }
 })();
