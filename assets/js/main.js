@@ -247,4 +247,54 @@
         .then(function () { btn.disabled = false; });
     });
   }
+  /* ---------- Google Forms feed ----------
+     Fills every [data-forms-list] with the open forms from the Drive folder.
+     Shows [data-forms-show] areas and hides [data-forms-fallback] areas when
+     at least one form exists. Uses textContent only, and accepts only Google
+     Forms addresses. If anything fails, the page keeps its normal content. */
+  var feed = window.RRA_FORMS_FEED;
+  var lists = document.querySelectorAll("[data-forms-list]");
+  if (feed && lists.length) {
+    var CACHE_KEY = "rra_forms_v1", CACHE_MS = 5 * 60 * 1000;
+    var isGoogleForm = function (u) {
+      return typeof u === "string" && /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(u);
+    };
+    var paint = function (forms) {
+      if (!forms.length) return;
+      for (var a = 0; a < lists.length; a++) {
+        var ul = lists[a];
+        ul.textContent = "";
+        forms.forEach(function (f) {
+          var li = el("li", "form-item");
+          var link = el("a", "btn btn--accent", f.title);
+          link.href = f.url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          li.appendChild(link);
+          if (f.description) li.appendChild(el("p", null, f.description));
+          ul.appendChild(li);
+        });
+      }
+      document.querySelectorAll("[data-forms-show]").forEach(function (n) { n.hidden = false; });
+      document.querySelectorAll("[data-forms-fallback]").forEach(function (n) { n.hidden = true; });
+    };
+    var clean = function (d) {
+      var list = d && Array.isArray(d.forms) ? d.forms : [];
+      return list.filter(function (f) { return f && typeof f.title === "string" && f.title && isGoogleForm(f.url); }).slice(0, 12);
+    };
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null"); } catch (e) { cached = null; }
+    if (cached && Date.now() - cached.at < CACHE_MS) {
+      paint(clean({ forms: cached.forms }));
+    } else {
+      fetch(feed, { headers: { Accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("bad response"); return r.json(); })
+        .then(function (d) {
+          var forms = clean(d);
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), forms: forms })); } catch (e) {}
+          paint(forms);
+        })
+        .catch(function () { if (cached) paint(clean({ forms: cached.forms })); });
+    }
+  }
 })();

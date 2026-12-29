@@ -679,7 +679,7 @@ a[data-placeholder] { outline: 2px dashed #b26a00; outline-offset: 2px; }
   font: inherit;
   color: var(--ink);
   background: var(--white);
-  border: 2px solid #c9d3c6;
+  border: 2px solid #7b8a78;
   border-radius: 10px;
   padding: 0.7rem 0.85rem;
 }
@@ -710,3 +710,11 @@ a[data-placeholder] { outline: 2px dashed #b26a00; outline-offset: 2px; }
 .contact-list li { color: var(--charcoal); }
 .contact-list strong { color: var(--green-deep); display: block; }
 .notfound { text-align: center; }
+
+/* ---------- Open forms from the Drive folder ---------- */
+.forms-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+@media (min-width: 760px) { .forms-list { grid-template-columns: repeat(2, 1fr); } }
+.form-item { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
+.form-item p { margin: 0; color: var(--charcoal); }
+.form-item .btn { justify-self: start; }
+[hidden] { display: none !important; }

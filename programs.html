@@ -12,8 +12,10 @@
   <meta property="og:site_name" content="RisingRoots Africa">
   <meta property="og:title" content="Programs | RisingRoots Africa">
   <meta property="og:description" content="Rise Sessions, RootCircle, and community gatherings and outreach.">
-  <meta property="og:image" content="https://aziseh-lang.github.io/risingroots-africa/assets/img/outdoor-session-1400.jpg">
+  <meta property="og:image" content="https://aziseh-lang.github.io/risingroots-africa/assets/img/brand/share-card-1200x630.jpg">
   <meta property="og:url" content="https://aziseh-lang.github.io/risingroots-africa/programs.html">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
@@ -24,6 +26,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Source+Sans+3:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
 
+  <script src="assets/js/forms-config.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
@@ -140,10 +143,14 @@
             <li><strong>Details</strong><span><span class="ph">[PLACEHOLDER: who can apply, group size, meeting format and schedule.]</span></span></li>
           </ul>
 
-          <p class="btn-row" style="align-items:center">
+          <p class="btn-row" style="align-items:center" data-forms-fallback>
             <a class="btn btn--primary" href="#" data-placeholder>Apply for Cohort 1</a>
             <span class="ph">[PLACEHOLDER: application form link]</span>
           </p>
+          <div data-forms-show hidden>
+            <h3>Open now</h3>
+            <ul class="forms-list" data-forms-list></ul>
+          </div>
 
           <p class="care-note"><strong>Please note:</strong> RootCircle is a healing support program, not an emergency service. If you or someone you know is in immediate danger, contact local emergency services or go to the nearest hospital.</p>
 
